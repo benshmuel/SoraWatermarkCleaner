@@ -1,30 +1,26 @@
 from fastapi import FastAPI
 
+from sorawm.server.front_router import router as front_router
 from sorawm.server.lifespan import lifespan
-from sorawm.server.router import router
+from sorawm.server.router import router as backend_router
 
 
 def init_app():
+    """
+    Create and configure the FastAPI application with the application lifespan and route groups.
+
+    Includes the backend API router under the "/api/v1" prefix and the frontend router at the top level.
+
+    Returns:
+        FastAPI: Configured FastAPI application instance.
+    """
     app = FastAPI(lifespan=lifespan)
-    app.include_router(router)
-    
+    app.include_router(backend_router, prefix="/api/v1")
+    app.include_router(front_router)
+
     # Health check endpoint for Cloud Run
     @app.get("/health")
     async def health_check():
         return {"status": "healthy", "service": "sora-watermark-cleaner"}
-    
-    @app.get("/")
-    async def root():
-        return {
-            "service": "SoraWatermarkCleaner API",
-            "version": "0.1.0",
-            "endpoints": {
-                "docs": "/docs",
-                "health": "/health",
-                "submit_task": "/submit_remove_task",
-                "get_results": "/get_results",
-                "download": "/download/{task_id}"
-            }
-        }
-    
+
     return app

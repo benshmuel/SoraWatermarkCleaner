@@ -217,9 +217,9 @@ outputs
 yolo11n.pt
 yolo11s.pt
 best.pt
+**/best.pt
 
 .claude
-best.pt
 
 runs
 .idea
@@ -227,6 +227,33 @@ working_dir
 data
 upload_to_huggingface.py
 resources/best.pt
+resources/model_version.json
+.web
+examples
+resources/checkpoint
+
+
+frontend/node_modules
+
+*.nsys-rep
+*.qdstrm
+# profile/profile_e2fgvi_hq.nsys-rep
+*.npy
+profiling/
+
+profile/*.qdrep
+profile/*.nsys-rep
+profile/*.qdstrm
+profile/*.sqlite
+profile/*.trace
+profile/*.trace.json
+profile/*.trace.json.gz
+profile/*.trace.json.gz.part
+profile/*.trace.json.gz.part.1
+profile/*.trace.json.gz.part.2
+profile/*.trace.json.gz.part.3
+profile/*.trace.json.gz.part.4
+profile/*.trace.json.gz.part.5
 
 # Cloud Run deployment files
 .service_url

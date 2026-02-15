@@ -28,7 +28,7 @@ class FileManager:
         self.input_dir: Path = input_dir
         self.mask_dir: Path = mask_dir
         self.output_dir: Path = output_dir
-        
+
         # Use provided storage backend or default to filesystem
         self.storage_backend = storage_backend or FilesystemStorageBackend(app)
 
