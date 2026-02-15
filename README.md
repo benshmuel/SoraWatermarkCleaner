@@ -4,35 +4,64 @@ English | [中文](README-zh.md)
 
 This project provides an elegant way to remove the sora watermark in the sora2 generated videos.
 
-
-
 <table>
   <tr>
-    <td width="50%">
-      <h3 align="center">Watermark removed</h3>
-      <video src="https://github.com/user-attachments/assets/8cdc075e-7d15-4d04-8fa2-53dd287e5f4c" width="100%"></video>
+    <td width="20%">
+      <strong>Case1(25s)</strong>
     </td>
-    <td width="50%">
-      <h3 align="center">Original</h3>
-      <video src="https://github.com/user-attachments/assets/4f032fc7-97da-471b-9a54-9de2a434fa57" width="100%"></video>
+    <td width="80%">
+      <video src="https://github.com/user-attachments/assets/55f4e822-a356-4fab-a372-8910e4cb3c28"
+             width="100%" controls></video>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <strong>Case2(10s)</strong>
+    </td>
+    <td>
+      <video src="https://github.com/user-attachments/assets/2773df41-62dc-4876-bd2f-4dd3ccac4b9e"
+             width="100%" controls></video>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <strong>Case3(10s)</strong>
+    </td>
+    <td>
+      <video src="https://github.com/user-attachments/assets/2bdba310-6379-48f2-a93c-6de857c4df3d"
+             width="100%" controls></video>
     </td>
   </tr>
 </table>
 
 
+**Commercial Hosted Service & Sponsorship**
 
-
-
+>  If you prefer a one-click online service instead of running everything locally, you can use the hosted Sora watermark remover here:
+>
+> 👉 **https://www.sorawatermarkremover.ai/**
+>
+> SoraWatermarkRemover runs **SoraWatermarkCleaner** under the hood and provides GPU-backed processing, credits-based pricing and an easy web UI. This service financially supports the ongoing development and maintenance of **SoraWatermarkCleaner**.
+>
 
 
 
 ⭐️: 
 
-1. **Yolo weights has been updated, try the new version watermark detect model, it should work better. **
+- **I'm excited to release [DeMark-World](https://github.com/linkedlist771/DeMark-World) – to the best of my knowledge, the first model capable of removing any watermark from AI-generated videos.**
 
-2. **We have uploaded the labelled datasets into huggingface, check this [dataset](https://huggingface.co/datasets/LLinked/sora-watermark-dataset) out. Free free to train your custom detector model or improve our model!**
-3. **One-click portable build is available** — [Download here](#3-one-click-portable-version) for Windows users! No installation required.
+- **We have provided another model which could preserve time consistency without flicker!**
 
+- **We support batch processing now.**
+- **For the new watermark with username,  the Yolo weights has been updated, try the new version watermark detect model, it should work better.**
+
+- **We have uploaded the labelled datasets into huggingface, check this [dataset](https://huggingface.co/datasets/LLinked/sora-watermark-dataset) out. Free free to train your custom detector model or improve our model!**
+
+- **One-click portable build is available** — [Download here](#3-one-click-portable-version) for Windows users! No installation required.
+
+---
+
+💝 If you find this project helpful, please consider [buying me a coffee](mds/reward.md) to support the development!
 
 ## 1. Method
 
@@ -68,6 +97,28 @@ uv sync
 
 The trained yolo weights will be stored in the `resources` dir as the `best.pt`.  And it will be automatically download from https://github.com/linkedlist771/SoraWatermarkCleaner/releases/download/V0.0.1/best.pt . The `Lama` model is downloaded from https://github.com/Sanster/models/releases/download/add_big_lama/big-lama.pt, and will be stored in the torch cache dir. Both downloads are automatic, if you fail, please check your internet status.
 
+3. Batch processing
+Use the cli.py for batch processing
+
+```
+python cli.py [-h] -i INPUT -o OUTPUT [-p PATTERN] [-m MODEL] [--quiet]
+```
+
+examples:
+
+```
+# Process all .mp4 files in input folder
+python cli.py -i /path/to/input -o /path/to/output
+# Process all .mov files
+python cli.py -i /path/to/input -o /path/to/output --pattern "*.mov"
+# Process all video files (mp4, mov, avi)
+python cli.py -i /path/to/input -o /path/to/output --pattern "*.{mp4,mov,avi}"
+# Use e2fgvi_hq model for time-consistent results (slower, requires CUDA)
+python cli.py -i /path/to/input -o /path/to/output --model e2fgvi_hq
+# Without displaying the Tqdm bar inside sorawm procrssing.
+python cli.py -i /path/to/input -o /path/to/output --quiet
+```
+
 ## 3. One-Click Portable Version
 
 For users who prefer a ready-to-use solution without manual installation, we provide a **one-click portable distribution** that includes all dependencies pre-configured.
@@ -78,8 +129,8 @@ For users who prefer a ready-to-use solution without manual installation, we pro
 - [Download from Google Drive](https://drive.google.com/file/d/1ujH28aHaCXGgB146g6kyfz3Qxd-wHR1c/view?usp=share_link)
 
 **Baidu Pan (百度网盘) - For users in China:**
-- Link: https://pan.baidu.com/s/1i4exYsPvXv0evnGs5MWcYA?pwd=3jr6
-- Extract Code (提取码): `3jr6`
+- Link: https://pan.baidu.com/s/1onMom81mvw2c6PFkCuYzdg?pwd=jusu
+- Extract Code (提取码): `jusu`
 
 ### Features
 - ✅ No installation required
@@ -89,37 +140,107 @@ For users who prefer a ready-to-use solution without manual installation, we pro
 
 Simply download, extract, and run!
 
-## 4.  Demo
+## 4. Performance Optimization
+
+We provide several options to speed up processing:
+
+| Detector | Batch | Cleaner | TorchCompile | Bf16 | Time (s) | Speedup |
+|:--------:|:-----:|:-------:|:------------:|:----:|:--------:|:-------:|
+| YOLO     | ×     | LAMA    | ×            | ×    | 44.33    | -       |
+| YOLO     | ×     | E2FGVI  | ×            | ×    | 142.42   | 1.00×   |
+| YOLO     | ×     | E2FGVI  | ✓            | ×    | 117.19   | 1.22×   |
+| YOLO     | 4     | E2FGVI  | ✓            | ×    | 82.63    | 1.72×   |
+| YOLO     | 4     | E2FGVI  | ✓            | ✓    | 58.60    | 2.43×   |
+
+> Speedup is calculated relative to the E2FGVI baseline. LAMA uses a different cleaning approach and is not directly comparable.
+
+- **YOLO Batch Detection**: Default batch size is 4 (`detect_batch_size=4`), enables batch inference for watermark detection, provides ~40% speedup
+- **TorchCompile** (E2FGVI only): Enabled by default (`enable_torch_compile=True`), provides ~22% speedup
+- **Bf16 Inference** (E2FGVI only): Enable with `use_bf16=True`(Default False), provides up to **2.43× speedup**. Note: quality may slightly decrease, and the first inference will be slow (~90s) due to compilation overhead; subsequent runs will be much faster (~58s) as artifacts are cached.
+
+You can customize these settings when initializing `SoraWM`:
+
+```python
+from sorawm.core import SoraWM
+from sorawm.schemas import CleanerType
+
+# LAMA with batch detection (fast)
+sora_wm = SoraWM(
+    cleaner_type=CleanerType.LAMA,
+    detect_batch_size=4  # default: 4
+)
+
+# E2FGVI_HQ with all optimizations (time-consistent)
+sora_wm = SoraWM(
+    cleaner_type=CleanerType.E2FGVI_HQ,
+    enable_torch_compile=True,  # default: True
+    detect_batch_size=8         # custom batch size
+)
+
+# E2FGVI_HQ with bf16 for maximum speed (may have slight quality loss)
+sora_wm = SoraWM(
+    cleaner_type=CleanerType.E2FGVI_HQ,
+    enable_torch_compile=True,
+    detect_batch_size=4,
+    use_bf16=True  # enables bfloat16 inference
+)
+```
+
+## 5.  Demo
 
 To have a basic usage, just try the `example.py`:
 
+> We provide two models to remove watermark. LAMA is fast but may have flicker on the cleaned area, which E2FGVI_HQ compromise this only requires cuda otherwise very slow on CPU or MPS.
+
 ```python
-
 from pathlib import Path
-from sorawm.core import SoraWM
 
+from sorawm.core import SoraWM
+from sorawm.schemas import CleanerType
 
 if __name__ == "__main__":
-    input_video_path = Path(
-        "resources/dog_vs_sam.mp4"
-    )
-    output_video_path = Path("outputs/sora_watermark_removed.mp4")
-    sora_wm = SoraWM()
-    sora_wm.run(input_video_path, output_video_path)
+    input_video_path = Path("resources/dog_vs_sam.mp4")
+    output_video_path = Path("outputs/sora_watermark_removed")
+
+    # 1. LAMA is fast and good quality, but not time consistent.
+    sora_wm = SoraWM(cleaner_type=CleanerType.LAMA)
+    sora_wm.run(input_video_path, Path(f"{output_video_path}_lama.mp4"))
+
+    # 2. E2FGVI_HQ ensures time consistency, but will be very slow on no-cuda device.
+    sora_wm = SoraWM(cleaner_type=CleanerType.E2FGVI_HQ)
+    sora_wm.run(input_video_path, Path(f"{output_video_path}_e2fgvi_hq.mp4"))
 
 ```
 
 We also provide you with a `streamlit` based interactive web page, try it with:
 
+> We also provide the switch here.
+
 ```bash
 streamlit run app.py
 ```
 
-<img src="resources/app.png" style="zoom: 25%;" />
+<img src="assests/model_switch.png" style="zoom: 25%;" />
 
-## 5. WebServer
+Batch processing is also supported, now you can drag a folder or select multiple files to process.
+<img src="assests/streamlit_batch.png" style="zoom: 50%;" />
+
+
+## 6. WebServer
 
 Here, we provide a **FastAPI-based web server** that can quickly turn this watermark remover into a service.
+
+We also have a frontUI for the webserver, to try this:
+
+```bash
+cd frontend && bun install && bun run build
+```
+
+And then start the server, the frontend UI will be just ready in root route:
+
+> The task statuses are recoreded and can resume when server is down.
+
+![image](assests/frontend.png)
 
 Simply run:
 
@@ -156,10 +277,10 @@ You can use the **download URL** from step 2 to retrieve the cleaned video.
 The server can be easily deployed to **Google Cloud Run** with optional **Google Cloud Storage (GCS)** integration:
 
 #### Why Use Cloud Storage?
-- ✅ **Persistent Storage**: Files survive container restarts
-- ✅ **Scalable**: No disk space limitations
-- ✅ **Multi-Instance**: Share files across multiple Cloud Run instances
-- ✅ **Cost-Effective**: Pay only for what you use
+- Persistent Storage: Files survive container restarts
+- Scalable: No disk space limitations
+- Multi-Instance: Share files across multiple Cloud Run instances
+- Cost-Effective: Pay only for what you use
 
 #### Quick Deployment
 
@@ -173,7 +294,7 @@ export GCS_BUCKET_NAME=your-bucket-name
 ./deploy.sh
 ```
 
-📖 **Documentation**:
+Documentation:
 - [Quick Start Guide](QUICKSTART.md) - Get started in 3 steps
 - [Full Deployment Guide](DEPLOYMENT.md) - Complete Cloud Run setup
 - [GCS Setup Guide](GCS_SETUP.md) - Configure Google Cloud Storage
@@ -191,20 +312,20 @@ const result = await client.removeWatermark('./video.mp4');
 
 See [nodejs-integration/README.md](nodejs-integration/README.md) for details.
 
-## 6. Datasets
+## 7. Datasets
 
 We have uploaded the labelled datasets into huggingface, check this out https://huggingface.co/datasets/LLinked/sora-watermark-dataset. Free free to train your custom detector model or improve our model!
 
-## 7. API
+## 8. API
 
 Packaged as a Cog and [published to Replicate](https://replicate.com/uglyrobot/sora2-watermark-remover) for simple API based usage.
 
-## 8. License
+## 9. License
 
  Apache License
 
 
-## 9. Citation
+## 10. Citation
 
 If you use this project, please cite:
 
@@ -217,7 +338,7 @@ If you use this project, please cite:
 }
 ```
 
-## 10. Acknowledgments
+## 11. Acknowledgments
 
 - [IOPaint](https://github.com/Sanster/IOPaint) for the LAMA implementation
 - [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) for object detection

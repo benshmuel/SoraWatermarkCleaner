@@ -1,12 +1,13 @@
 from pathlib import Path
+from typing import List
 
 import numpy as np
 from loguru import logger
 from ultralytics import YOLO
 
 from sorawm.configs import WATER_MARK_DETECT_YOLO_WEIGHTS
-from sorawm.utils.download_utils import download_detector_weights
 from sorawm.utils.devices_utils import get_device
+from sorawm.utils.download_utils import download_detector_weights
 from sorawm.utils.video_utils import VideoLoader
 
 # based on the sora tempalte to detect the whole, and then got the icon part area.
@@ -22,12 +23,8 @@ class SoraWaterMarkDetector:
 
         self.model.eval()
 
-    def detect(self, input_image: np.array):
-        # Run YOLO inference
-        results = self.model(input_image, verbose=False)
-        # Extract predictions from the first (and only) result
-        result = results[0]
-
+    def _parse_detect_results(self, result) -> dict:
+        """Parse YOLO detection result into a standardized dictionary format."""
         # Check if any detections were made
         if len(result.boxes) == 0:
             return {"detected": False, "bbox": None, "confidence": None, "center": None}
@@ -51,6 +48,38 @@ class SoraWaterMarkDetector:
             "confidence": confidence,
             "center": (int(center_x), int(center_y)),
         }
+
+    def detect(self, input_image: np.ndarray) -> dict:
+        # Run YOLO inference
+        results = self.model(input_image, verbose=False)
+        # Extract predictions from the first (and only) result
+        result = results[0]
+        return self._parse_detect_results(result)
+
+    def detect_batch(
+        self, input_images: List[np.ndarray], batch_size: int
+    ) -> List[dict]:
+        if not input_images:
+            return []
+
+        all_results = []
+
+        # Process images in batches
+        for i in range(0, len(input_images), batch_size):
+            batch_images = input_images[i : i + batch_size]
+
+            # YOLO automatically handles image lists and will batch process them
+            # if all images have the same size (which is typical for video frames).
+            # The model internally concatenates images into a batch tensor for
+            # parallel GPU processing, which is much faster than processing individually.
+            batch_results = self.model(batch_images, verbose=False)
+
+            # Parse each result in the batch
+            for result in batch_results:
+                parsed_result = self._parse_detect_results(result)
+                all_results.append(parsed_result)
+
+        return all_results
 
 
 if __name__ == "__main__":
@@ -204,6 +233,6 @@ if __name__ == "__main__":
     print(f"\n=== 检测统计 ===")
     print(f"总帧数: {total_frames}")
     print(f"检测到水印: {detected_frames} 帧")
-    print(f"检测率: {detected_frames/total_frames*100:.2f}%")
+    print(f"检测率: {detected_frames / total_frames * 100:.2f}%")
 
     cv2.destroyAllWindows()
